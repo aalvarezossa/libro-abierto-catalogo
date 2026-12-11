@@ -98,6 +98,51 @@ function buscarPorIsbnRecursivo(librosOrdenados, isbn, inicio = 0, fin = librosO
   return buscarPorIsbnRecursivo(librosOrdenados, objetivo, inicio, medio - 1, nuevasComparaciones);
 }
 
+function primeraPosicionIsbn(librosOrdenados, isbn) {
+  const objetivo = String(isbn).trim();
+  let inicio = 0;
+  let fin = librosOrdenados.length - 1;
+  let comparaciones = 0;
+  let primeraIdx = -1;
+
+  while (inicio <= fin) {
+    const medio = Math.floor((inicio + fin) / 2);
+    comparaciones++;
+
+    const cmp = librosOrdenados[medio].isbn.localeCompare(objetivo);
+
+    if (cmp === 0) {
+      primeraIdx = medio;
+      fin = medio - 1; // Sigue buscando hacia la izquierda por si hay copias anteriores
+    } else if (cmp < 0) {
+      inicio = medio + 1;
+    } else {
+      fin = medio - 1;
+    }
+  }
+
+  let copias = 0;
+  if (primeraIdx !== -1) {
+    let idx = primeraIdx;
+    while (idx < librosOrdenados.length) {
+      comparaciones++;
+      if (librosOrdenados[idx].isbn.localeCompare(objetivo) === 0) {
+        copias++;
+        idx++;
+      } else {
+        break;
+      }
+    }
+  }
+
+  return {
+    indicePrimera: primeraIdx,
+    libro: primeraIdx !== -1 ? librosOrdenados[primeraIdx] : null,
+    copias,
+    comparaciones,
+  };
+}
+
 module.exports = {
   buscarPorTitulo,
   buscarPorAutor,
@@ -105,4 +150,5 @@ module.exports = {
   ordenarPorIsbn,
   buscarPorIsbn,
   buscarPorIsbnRecursivo,
+  primeraPosicionIsbn
 };

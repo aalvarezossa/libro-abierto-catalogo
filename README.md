@@ -23,3 +23,25 @@ libro-abierto-catalogo/
     Ordenamiento por ISBN mediante ordenarPorIsbn usando localeCompare.
     Implementación de búsqueda binaria iterativa (buscarPorIsbn) y recursiva (buscarPorIsbnRecursivo) en src/busqueda.js.
     Pruebas de trazas, comparación lineal vs. binaria (1.000, 10.000 y 1.000.000 elementos) y demostración de fallo en datos sin ordenar en src/explorar.js.
+
+## Avance - MiniReto 4: Libro Abierto v0.1 — el buscador
+
+    Copias repetidas de ISBN y primeraPosicionIsbn
+
+    Al insertar copias con el mismo ISBN y ordenar por ISBN, quedan contiguas.
+    primeraPosicionIsbn ajusta fin = medio - 1 al encontrar una coincidencia para localizar la primera ocurrencia, y luego avanza hacia la derecha para contar todas las copias disponibles en las sedes.
+
+
+###    Tabla de decisión de algoritmos
+
+| Tipo de consulta | ¿Datos ordenados por ese campo? | Algoritmo elegido | Complejidad temporal | Justificación |
+| :--- | :--- | :--- | :--- | :--- |
+| Título exacto (titulo) | No | Búsqueda lineal con retorno temprano | $O(n)$ peor caso / $O(1)$ mejor caso | El catálogo no está ordenado por título; corta al hallar la primera coincidencia. |
+| Autor (autor) | No | Búsqueda lineal exhaustiva | $O(n)$ | Un autor puede tener múltiples libros; debe revisar todo el catálogo. |
+| Palabra en título (palabra) | No | Búsqueda lineal con verificación de subcadena | $O(n)$ | Requiere inspeccionar el texto del título de cada libro. |
+| ISBN (isbn) | Sí (copia ordenada por ISBN) | Búsqueda binaria iterativa | $O(\log_2 n)$ | Reduce el rango a la mitad en cada paso sobre una clave ordenada única. |
+| ISBN con copias (isbn-copias) | Sí (copia ordenada por ISBN) | Búsqueda binaria de primera ocurrencia + recorrido derecho | $O(\log_2 n + k)$ | Ubica el inicio del bloque de copias en tiempo logarítmico y cuenta las k copias contiguas. |
+
+## Avance — MiniReto 4 (Libro Abierto v0.1)
+
+    Módulo integrador src/catalogo.js que genera 10.000 libros (con soporte opcional de copias repetidas de ISBN), ordena una copia por ISBN y expone consultas por título, autor, palabra, ISBN y conteo de copias (primeraPosicionIsbn).

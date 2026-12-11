@@ -2,113 +2,116 @@
 
 ## MiniReto 1: Estantería digital — modelo de datos y generador
 
-### 1. Por qué el ISBN se guarda como texto (string) y no como número (number)
+### 1. Por qué el ISBN se guarda como texto (`string`) y no como número (`number`)
 
-    Los ISBN de 13 dígitos (como "9789584295125") son identificadores, no cantidades sobre las que se sumen o promedien valores.
-    En JavaScript, Number.MAX_SAFE_INTEGER es 9007199254740991 (16 dígitos), pero guardar códigos como números puede provocar pérdida de precisión en enteros grandes, eliminación accidental de ceros a la izquierda en otros códigos o confusión semántica al operar matemáticamente.
-    Como cadena de texto (string), se preserva intacta la secuencia de dígitos y se puede comparar lexicográficamente o con localeCompare.
+- Los ISBN de 13 dígitos (como `"9789584295125"`) son **identificadores**, no cantidades sobre las que se sumen o promedien valores[cite: 1].
+- En JavaScript, `Number.MAX_SAFE_INTEGER` es `9007199254740991` (16 dígitos), pero guardar códigos como números puede provocar pérdida de precisión en enteros grandes, eliminación accidental de ceros a la izquierda en otros códigos o confusión semántica al operar matemáticamente[cite: 1].
+- Como cadena de texto (`string`), se preserva intacta la secuencia de dígitos y se puede comparar lexicográficamente o con `localeCompare`[cite: 1].
 
+### 2. Verificación de unicidad de ISBN (`n = 10.000`)
 
-### 2. Verificación de unicidad de ISBN (n = 10.000)
+#### Evidencia de ejecución (`n = 10.000`)
 
+- **Total de libros generados:** `10000`
+- **Rango de años:** `1900` a `2026`
+- **Total de préstamos en la muestra generada:** `2498649`
+- **Primer libro generado en la corrida:** `9780674246881` — *Tiempos del Sur* (`Tomás Restrepo`, `2006`, `229` préstamos)
+- **Comprobación de unicidad:** se registró cada ISBN en un `Set` (`isbnsVistos`) y se verificó `isbnsVistos.has(isbn)` antes de agregar el libro al catálogo, evitando duplicados entre los 10.000 registros[cite: 1].
 
-#### 2.1 Consultas que hará la red de bibliotecas
+### 3. Consultas previstas para la red de bibliotecas
 
-    Por título: (Indica si devuelve uno o varios libros y por qué.)
-    Por autor: (Indica si devuelve uno o varios libros y por qué.)
-    Por ISBN: (Indica si devuelve uno o varios libros y por qué.)
+- **Por título:** puede devolver uno o varios libros (o `null` si no existe); en esta primera versión `buscarPorTitulo` retorna el primer libro coincidente con el título exacto normalizado[cite: 1].
+- **Por autor:** devuelve **varios** libros (todos los títulos asociados al autor buscado, o un arreglo vacío si no hay coincidencias)[cite: 1].
+- **Por ISBN:** identifica un ejemplar o edición específica; devuelve **uno** en catálogos sin duplicados, aunque en el MiniReto 4 se contemplan copias repetidas en distintas sedes[cite: 1].
 
-    #### Evidencia de ejecución (n = 10.000)
-
-    Total de libros generados: 10000
-    Rango de años: 1900 a 2026
-    Total de préstamos en la muestra generada: 2486683
-    Comprobación de unicidad: se registró cada ISBN en un Set (isbnsVistos) y se verificó isbnsVistos.has(isbn) antes de agregar el libro al catálogo, evitando duplicados entre los 10.000 registros.
-
-
-#### 2.2 Consultas previstas para la red de bibliotecas
-
-    Por título: puede devolver uno o varios libros (o null si no existe); en esta primera versión buscarPorTitulo retorna el primer libro coincidente con el título exacto normalizado.
-    Por autor: devuelve varios libros (todos los títulos asociados al autor buscado, o un arreglo vacío si no hay coincidencias).
-    Por ISBN: identifica un ejemplar o edición específica; devuelve uno en catálogos sin duplicados, aunque en el MiniReto 4 se contemplan copias repetidas en distintas sedes.
+---
 
 ## MiniReto 2: Buscar sin orden — búsqueda lineal
 
-### 1. Por qué buscarPorAutor recorre el catálogo completo
+### 1. Por qué `buscarPorAutor` recorre el catálogo completo
 
-    Un mismo autor puede tener varios libros registrados en distintas posiciones del arreglo.
-    Si nos detuviéramos en la primera coincidencia, perderíamos el resto de obras del autor. Por eso buscarPorAutor evalúa todos los elementos (n comparaciones).
-
+- Un mismo autor puede tener varios libros registrados en distintas posiciones del arreglo[cite: 1].
+- Si nos detuviéramos en la primera coincidencia, perderíamos el resto de obras del autor. Por eso `buscarPorAutor` evalúa todos los elementos (`8` comparaciones en la muestra; `n` en general)[cite: 1].
 
 ### 2. Cuándo la búsqueda lineal es la única opción posible
 
-    Cuando el arreglo no está ordenado por el campo consultado (como título, autor o palabra clave) y no se va a ordenar previamente.
-    Cuando se buscan coincidencias parciales (como buscarPorPalabra, que revisa si el título contiene una subcadena) o múltiples resultados dispersos en la estructura.
+- Cuando el arreglo **no está ordenado** por el campo consultado (como título, autor o palabra clave) y no se va a ordenar previamente[cite: 1].
+- Cuando se buscan **coincidencias parciales** (como `buscarPorPalabra`, que revisa si el título contiene una subcadena) o **múltiples resultados** dispersos en la estructura[cite: 1].
 
+### 3. Traza de `"Delirio"` en la muestra de 8 libros
 
-### 3. Traza de "Delirio" en la muestra de 8 libros
-
-| Paso | Índice (i) | Título evaluado | Coincide con "delirio" | Comparaciones acumuladas |
+| Paso | Índice (`i`) | Título evaluado | Coincide con `"delirio"` | Comparaciones acumuladas |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 0 | Cien años de soledad | No | 1 |
-| 2 | 1 | La vorágine | No | 2 |
-| 3 | 2 | El olvido que seremos | No | 3 |
-| 4 | 3 | Delirio | Sí (retorna y corta el ciclo) | 4 |
+| 1 | `0` | Cien años de soledad | No | 1 |
+| 2 | `1` | La vorágine | No | 2 |
+| 3 | `2` | El olvido que seremos | No | 3 |
+| 4 | `3` | Delirio | Sí (retorna y corta el ciclo) | 4 |
 
-### 4. Comparaciones de buscarPorTitulo (mejor, medio, peor caso y Big O)
+### 4. Comparaciones de `buscarPorTitulo` (mejor, medio, peor caso y Big O)
 
-| Tamaño (n) | Primero — Mejor caso $O(1)$ | Medio — Caso intermedio | Último — Peor caso $O(n)$ | No existe — Peor caso $O(n)$ |
+| Tamaño (`n`) | Primero — Mejor caso $O(1)$ | Medio — Caso intermedio | Último (con retorno temprano si aparece antes) | No existe — Peor caso $O(n)$ |
 | :--- | :--- | :--- | :--- | :--- |
-| 100 | 1 | 12 | 3 | 100 |
-| 1.000 | 1 | 193 | 71 | 1.000 |
-| 10.000 | 1 | 161 | 58 | 10.000 |
+| `100` | `1` | `21` | `20` | `100` |
+| `1.000` | `1` | `14` | `53` | `1.000` |
+| `10.000` | `1` | `4` | `260` | `10.000` |
 
-    Mejor caso $O(1)$: el libro está en el índice 0; toma 1 comparación sin importar el tamaño del catálogo.
-    Caso promedio: cuando el libro existe y su posición es uniforme, suele requerir alrededor de $n / 2$ comparaciones (crece linealmente, $O(n)$).
-    Peor caso $O(n)$: el libro está al final o no existe, por lo que se revisan los n elementos.
+- **Mejor caso $O(1)$:** el libro está en el índice `0`; toma **1 comparación** sin importar el tamaño del catálogo[cite: 1].
+- **Caso promedio:** cuando el libro existe y su posición es uniforme, tiende a requerir alrededor de $n / 2$ comparaciones (crece linealmente, $O(n)$)[cite: 1]. Al generarse títulos combinando listas finitas de palabras, un título puede repetirse antes del índice final y activar el retorno temprano.
+- **Peor caso $O(n)$:** el libro está al final (sin repetidos previos) o no existe, por lo que se revisan los `n` elementos (`100`, `1.000` y `10.000`)[cite: 1].
+
+---
 
 ## MiniReto 3: Buscar en orden — búsqueda binaria
 
 ### 1. Traza sobre la muestra de 8 libros ordenada por ISBN
 
-Arreglo ordenado por ISBN (`0` a `7`):
-- `0`: `9789584264879` (*Rosario Tijeras*)
-- `1`: `9789584270344` (*El olvido que seremos*)
-- `2`: `9789584276049` (*La casa de las dos palmas*)
-- `3`: `9789584295125` (*Cien años de soledad*)
-- `4`: `9789587047462` (*Delirio*)
-- `5`: `9789587434477` (*Satanás*)
-- `6`: `9789588886121` (*La vorágine*)
-- `7`: `9789588948485` (*Los ejércitos*)
+Arreglo `muestraOrdenada` (`0` a `7`)[cite: 1]:
+- `0`: `9789584264879` — *Rosario Tijeras*[cite: 1]
+- `1`: `9789584270344` — *El olvido que seremos*[cite: 1]
+- `2`: `9789584276049` — *La casa de las dos palmas*[cite: 1]
+- `3`: `9789584295125` — *Cien años de soledad*[cite: 1]
+- `4`: `9789587047462` — *Delirio*[cite: 1]
+- `5`: `9789587434477` — *Satanás*[cite: 1]
+- `6`: `9789588886121` — *La vorágine*[cite: 1]
+- `7`: `9789588948485` — *Los ejércitos*[cite: 1]
 
-#### Caso A: ISBN existente (`9789584270344` — *"El olvido que seremos"*)
+#### Caso A: ISBN existente (`9789584270344` — *El olvido que seremos*)
 
-| Paso | `inicio` | `fin` | `medio` | ISBN en `medio` | Comparación con `9789584270344` | Siguiente acción |
+| Paso | `inicio` | `fin` | `medio` | Libro en `medio` (ISBN — título) | Comparación con `9789584270344` | Siguiente acción |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `0` | `7` | `3` | `9789584295125` | `actual > objetivo` | `fin = medio - 1` (`fin = 2`) |
-| 2 | `0` | `2` | `1` | `9789584270344` | `actual === objetivo` | Encontrado en índice `1` (2 comparaciones; igual en iterativa y recursiva) |
+| 1 | `0` | `7` | `3` | `9789584295125` — *Cien años de soledad* | `actual > objetivo` | `fin = medio - 1` (`fin = 2`) |
+| 2 | `0` | `2` | `1` | `9789584270344` — *El olvido que seremos* | `actual === objetivo` | Encontrado en índice `1` (2 comparaciones; igual en iterativa y recursiva) |
 
 #### Caso B: ISBN inexistente (`9789999999999`)
 
-| Paso | `inicio` | `fin` | `medio` | ISBN en `medio` | Comparación con `9789999999999` | Siguiente acción |
+| Paso | `inicio` | `fin` | `medio` | Libro en `medio` (ISBN — título) | Comparación con `9789999999999` | Siguiente acción |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `0` | `7` | `3` | `9789584295125` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 4`) |
-| 2 | `4` | `7` | `5` | `9789587434477` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 6`) |
-| 3 | `6` | `7` | `6` | `9789588886121` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 7`) |
-| 4 | `7` | `7` | `7` | `9789588948485` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 8`) → `inicio > fin`, retorna `null` (4 comparaciones) |
+| 1 | `0` | `7` | `3` | `978958429512
 
-### 2. Comparación búsqueda lineal vs. búsqueda binaria (`Math.log2`)
+## MiniReto 4: Libro Abierto v0.1 — el buscador
 
-| Tamaño (`n`) | Comparaciones lineal (corrida) | Comparaciones binaria (corrida) | `Math.log2(n)` | Máximo teórico de pasos |
+### 1. Evidencia del reporte (`10.000` libros + `3` copias repetidas = `10003` registros)
+
+- **Título normalizado (`"  TIEMPOS EN MEDIODÍA  "`):** encontrado (`"Tiempos en Mediodía"`) en `251` comparaciones con búsqueda lineal y retorno temprano.
+- **Autor (`"Julián Ríos"`):** `175` coincidencias en `10003` comparaciones (recorrido exhaustivo).
+- **Palabra (`"Niebla"`):** `1267` títulos coincidentes en `10003` comparaciones (recorrido exhaustivo + coincidencia en cadena).
+- **ISBN (`"9782858023035"`):** encontrado (`"Lluvias del Sur (Sede 3)"`) en `11` comparaciones con búsqueda binaria iterativa.
+- **ISBN con copias (`"9782858023035"`):** primera ocurrencia en el índice `2824` y `4` copias contadas hacia la derecha en `18` comparaciones totales.
+- **ISBN inexistente (`"9780000000000"`):** no encontrado (`null`) en `13` comparaciones.
+
+### 2. Copias repetidas de ISBN y `primeraPosicionIsbn`
+
+- Al insertar copias con el mismo ISBN y ordenar por ISBN, quedan contiguas.
+- `primeraPosicionIsbn` ajusta `fin = medio - 1` al encontrar una coincidencia para localizar la primera ocurrencia, y luego avanza hacia la derecha para contar todas las copias disponibles en las sedes.
+
+### 3. Tabla de decisión de algoritmos
+
+| Tipo de consulta | ¿Datos ordenados por ese campo? | Algoritmo elegido | Complejidad temporal | Justificación |
 | :--- | :--- | :--- | :--- | :--- |
-| `1.000` | `579` | `10` | `9.97` | `10` |
-| `10.000` | `579` | `14` | `13.29` | `14` |
-| `1.000.000` | `269014` | `20` | `19.93` | `20` |
+| Título exacto (`titulo`) | No | Búsqueda lineal con retorno temprano | $O(n)$ peor caso / $O(1)$ mejor caso | El catálogo no está ordenado por título; corta al hallar la primera coincidencia. |
+| Autor (`autor`) | No | Búsqueda lineal exhaustiva | $O(n)$ | Un autor puede tener múltiples libros; debe revisar todo el catálogo. |
+| Palabra en título (`palabra`) | No | Búsqueda lineal con verificación de subcadena | $O(n)$ | Requiere inspeccionar el texto del título de cada libro. |
+| ISBN (`isbn`) | Sí (copia ordenada por ISBN) | Búsqueda binaria iterativa | $O(\log_2 n)$ | Reduce el rango a la mitad en cada paso sobre una clave ordenada única. |
+| ISBN con copias (`isbn-copias`) | Sí (copia ordenada por ISBN) | Búsqueda binaria de primera ocurrencia + recorrido derecho | $O(\log_2 n + k)$ | Ubica el inicio del bloque de copias en tiempo logarítmico y cuenta las `k` copias contiguas. |
 
-- Con `1.000.000` de elementos, la búsqueda binaria realizó **20 comparaciones** (nunca supera 20), mientras que la búsqueda lineal requirió `269014` en la prueba y puede llegar a `1.000.000` en el peor caso $O(n)$.
-- Tanto la versión iterativa como la recursiva obtuvieron los mismos resultados y conteos en las pruebas.
-
-### 3. Demostración de qué pasa en un catálogo sin ordenar
-
-- Al ejecutar búsqueda binaria sobre `muestraLibros` **sin ordenar** buscando `9789587434477` (que sí existe en la muestra), el algoritmo devolvió `{ libro: null, comparaciones: 3 }`.
-- Esto ocurre porque la búsqueda binaria decide descartar la mitad izquierda o derecha asumiendo orden ascendente; al no estar ordenado el arreglo, puede descartar el segmento donde realmente está el ISBN y reportar que no existe.
+---
