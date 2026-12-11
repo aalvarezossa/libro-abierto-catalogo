@@ -213,3 +213,25 @@ Casi ordenado	[dato] / [dato]	1999000 / [dato]	[dato] / [dato]
     Reordenamiento nocturno de 10.000 libros: No usar Bubble Sort, Selection Sort ni Insertion Sort en producción. Para 10.000 registros, $O(n^2)$ implica decenas de millones de comparaciones/operaciones en los casos exigentes; conviene usar algoritmos más eficientes como sort del lenguaje o algoritmos $O(n \log n)$ (como Merge Sort / Quick Sort que se abordan en la siguiente etapa).
     Inserción diaria de libros nuevos al catálogo: Insertion Sort (o mantener ordenado e insertar en posición) es el más adecuado entre los algoritmos básicos cuando el catálogo ya viene casi ordenado y se añaden pocos libros nuevos, porque realiza pocos desplazamientos y se acerca a un comportamiento lineal en escenarios favorables.
     Listas pequeñas de exhibición (20 libros): Cualquiera de los tres algoritmos básicos (bubbleSort, selectionSort o insertionSort) es viable porque para $n = 20$ el número total de comparaciones es muy reducido ($\frac{20 \times 19}{2} = 190$ como máximo), siendo Insertion Sort o Bubble Sort (con salida temprana) buenas opciones si además interesa conservar estabilidad.
+
+## MiniReto 9: Divide y vencerás — Merge Sort
+
+### Árbol de divisiones y mezclas sobre [2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]
+
+    Nivel 0 (raíz): [2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]
+    Nivel 1 (mitades):
+        Izquierda: [2006, 1967, 2004, 1924]
+        Derecha: [1999, 2007, 1988, 2002]
+    Nivel 2 (cuartos):
+        [2006, 1967] y [2004, 1924]
+        [1999, 2007] y [1988, 2002]
+    Nivel 3 (hojas de 1 elemento): [2006], [1967], [2004], [1924], [1999], [2007], [1988], [2002]
+    Mezcla nivel 2: [1967, 2006], [1924, 2004], [1999, 2007], [1988, 2002]
+    Mezcla nivel 1: [1924, 1967, 2004, 2006] y [1988, 1999, 2002, 2007]
+    Mezcla final (nivel 0): [1924, 1967, 1988, 1999, 2002, 2004, 2006, 2007]
+
+
+### Comparaciones frente a $n \cdot \log_2(n)$ y estabilidad
+
+    Para 1.000, 10.000 y 100.000 libros, el conteo de comparaciones de mergeSort se mantiene por debajo de $n \cdot \log_2(n)$, con crecimiento $O(n \log n)$ y memoria adicional $O(n)$.
+    Estabilidad: al repetir el experimento de dos pasos del MiniReto 7 (primero porTitulo, luego porAutor) con mergeSort, se conserva el orden de los títulos dentro de cada autor porque mezclar usa <= 0 y prioriza el subarreglo izquierdo ante empates.

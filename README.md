@@ -71,3 +71,8 @@ libro-abierto-catalogo/
 ### Cómo ejecutar el laboratorio (v0.2)
 
 node src/laboratorio.js
+
+## Avance — MiniReto 9 (Merge Sort)
+
+    Implementación recursiva de mezclar y mergeSort en src/ordenamiento.js sobre copia del arreglo, sin mutar la entrada y conservando estabilidad (<= 0).
+    Verificación de complejidad $O(n \log n)$ frente a $n \cdot \log_2(n)$ hasta 100.000 libros y trazas documentadas en bitacora.md.
