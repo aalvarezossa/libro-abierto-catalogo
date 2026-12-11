@@ -277,3 +277,19 @@ Casi ordenado	[dato] / [dato]	1999000 / [dato]	[dato] / [dato]
         Prefijo con un solo resultado: encuentra el índice inicial y corta al ver que el siguiente título ya no empieza con el prefijo.
         Prefijo sin resultados: devuelve [] de forma inmediata sin recorrer el resto.
         Cadena vacía (""): se valida como entrada vacía y retorna [] para evitar sugerir todo el catálogo sin criterio.
+
+### MiniReto 12: Libro Abierto v1.0 — cierre y resumen de la semana
+Resumen de los 12 MiniRetos
+
+    MiniReto 1 (Estantería digital): modelo de libro con ISBN como texto (string), generador de catálogos con unicidad por Set y script exploratorio.
+    MiniReto 2 (Búsqueda lineal): implementación de búsquedas por título, autor y palabra, análisis de casos y traza de "Delirio".
+    MiniReto 3 (Búsqueda binaria): ordenamiento por ISBN, versiones iterativa y recursiva, trazas y comparación hasta 1.000.000 de registros.
+    MiniReto 4 (Libro Abierto v0.1): buscador integrado, copias repetidas de ISBN, primeraPosicionIsbn y tabla de decisión.
+    MiniReto 5 (Bubble Sort): ordenamiento por año, salida temprana, trazas de pasadas y mediciones en tres estados.
+    MiniReto 6 (Selección e inserción): selectionSort, insertionSort, generador casiOrdenado y comparativa en cuatro estados.
+    MiniReto 7 (Comparadores y estabilidad): porAutorYTitulo, invertir, experimento de dos pasos y traza de inestabilidad.
+    MiniReto 8 (Libro Abierto v0.2): laboratorio de rendimiento con verificación automática, análisis del factor $\approx 4\times$ al duplicar n y recomendaciones.
+    MiniReto 9 (Merge Sort): mezclar y mergeSort recursivo estable, árbol de ejecución y comparación con $n \cdot \log_2(n)$.
+    MiniReto 10 (Quick Sort): partición de Lomuto, demostración del peor caso $O(n^2)$ con pivote fijo en datos ordenados, pivote aleatorio y tabla comparativa.
+    MiniReto 11 (Más prestados y autocompletar): topPrestados vs. topPrestadosSeleccion y autocompletar con búsqueda binaria ($O(\log n + k)$) y casos borde.
+    MiniReto 12 (Libro Abierto v1.0): integración completa en src/catalogo.js sin .sort(), laboratorio de 5 algoritmos hasta 100.000 libros y documentación final.
