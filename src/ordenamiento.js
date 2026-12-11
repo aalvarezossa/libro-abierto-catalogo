@@ -225,6 +225,44 @@ function quickSortAleatorio(arreglo, comparar = porAnio) {
   return quickSort(arreglo, comparar, { pivoteAleatorio: true });
 }
 
+function porPrestamosDesc(a, b) {
+  return b.prestamos - a.prestamos;
+}
+
+function topPrestados(libros, k = 10) {
+  if (k <= 0) return [];
+  const ordenado = mergeSort(libros, porPrestamosDesc).ordenado;
+  return ordenado.slice(0, Math.min(k, ordenado.length));
+}
+
+function topPrestadosSeleccion(libros, k = 10) {
+  if (k <= 0) return [];
+  const copia = [...libros];
+  const limite = Math.min(k, copia.length);
+  const resultado = [];
+  let comparaciones = 0;
+
+  for (let i = 0; i < limite; i++) {
+    let maxIdx = i;
+    for (let j = i + 1; j < copia.length; j++) {
+      comparaciones++;
+      if (copia[j].prestamos > copia[maxIdx].prestamos) {
+        maxIdx = j;
+      }
+    }
+    if (maxIdx !== i) {
+      [copia[i], copia[maxIdx]] = [copia[maxIdx], copia[i]];
+    }
+    resultado.push(copia[i]);
+  }
+
+  return { resultado, comparaciones };
+}
+
+function ordenarPorTitulo(libros) {
+  return mergeSort(libros, porTitulo).ordenado;
+}
+
 module.exports = {
   porAnio,
   porAutor,
@@ -235,9 +273,14 @@ module.exports = {
   bubbleSort,
   selectionSort,
   insertionSort,
-  mezclar,
   mergeSort,
+  mezclar,
+  particionLomuto,
   quickSortRecursivo,
   quickSort,
-  particionLomuto,
+  quickSortAleatorio,
+  porPrestamosDesc,
+  topPrestados,
+  topPrestadosSeleccion,
+  ordenarPorTitulo
 };
