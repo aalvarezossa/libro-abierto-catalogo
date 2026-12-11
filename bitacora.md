@@ -174,3 +174,28 @@ Casi ordenado	[dato] / [dato]	1999000 / [dato]	[dato] / [dato]
     O(n2) en el peor caso aunque sus mediciones difieran? Porque cuando los datos están en orden inverso, los tres ejecutan dos ciclos anidados proporcionales a n
     n, realizando del orden de n(n−1)2
     2n(n−1)​ operaciones; las diferencias constantes (como menos intercambios en Selection o menos desplazamientos en datos favorables para Insertion) no cambian el orden de crecimiento cuadrático en el peor escenario.
+
+## MiniReto 7: Orden por autor y título — comparadores y estabilidad
+1. Resultado del experimento en dos pasos (primero porTitulo, luego porAutor)
+
+    Bubble Sort (estable): mantiene los títulos ordenados dentro de cada autor (Laura Restrepo: Delirio, Dulce compañía, La novia oscura; Mario Mendoza: Buda Blues, Cobro de sangre).
+    Insertion Sort (estable): mantiene exactamente el mismo orden alfabético interno porque solo desplaza elementos estrictamente mayores (comparar(copia[j], actual) > 0).
+    Selection Sort (inestable): desordena los títulos de Mario Mendoza, dejando Cobro de sangre antes que Buda Blues.
+
+2. Traza de por qué Selection Sort rompe el orden interno
+
+    Estado tras ordenar por porTitulo:
+        [0] Mario Mendoza — Buda Blues
+        [1] Mario Mendoza — Cobro de sangre
+        [2] Laura Restrepo — Delirio
+        [3] Laura Restrepo — Dulce compañía
+        [4] Laura Restrepo — La novia oscura
+    Primera vuelta de Selection Sort (i = 0) ordenando solo por porAutor:
+        El algoritmo busca el primer autor mínimo alfabéticamente y encuentra Laura Restrepo en el índice 2 (Delirio).
+        Intercambia idx 0 (Mario Mendoza — Buda Blues) con idx 2 (Laura Restrepo — Delirio).
+        Como resultado, Buda Blues pasa al índice 2, quedando después de Cobro de sangre (idx 1), rompiendo el suborden previo por título.
+
+3. Definición de estabilidad y ejemplo en la red de bibliotecas
+
+    Definición: un algoritmo de ordenamiento es estable cuando conserva el orden relativo original entre registros que tienen el mismo valor en la clave por la que se ordena.
+    Ejemplo en la red Libro Abierto: si los bibliotecarios tienen el catálogo previamente ordenado por año de publicación (del más antiguo al más reciente) y luego lo ordenan por sede o por autor, un algoritmo estable garantiza que las obras de un mismo autor sigan apareciendo en orden cronológico sin tener que escribir un comparador compuesto nuevo.
