@@ -1,3 +1,5 @@
+const { QuicSession } = require("node:quic");
+
 // src/ordenamiento.js
 function porAnio(a, b) {
   return a.anio - b.anio;
@@ -166,6 +168,63 @@ function mergeSort(arreglo, comparar = porAnio) {
   };
 }
 
+function particionLomuto(arr, inicio, fin, comparar, contadores) {
+  const pivote = arr[fin];
+  let i = inicio - 1;
+
+  for (let j = inicio; j < fin; j++) {
+    contadores.comparaciones++;
+    if (comparar(arr[j], pivote) <= 0) {
+      i++;
+      if (i !== j) {
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        contadores.intercambios++;
+      }
+    }
+  }
+
+  if (i + 1 !== fin) {
+    [arr[i + 1], arr[fin]] = [arr[fin], arr[i + 1]];
+    contadores.intercambios++;
+  }
+
+  return i + 1;
+}
+
+function quickSortRecursivo(arr, inicio, fin, comparar, contadores, pivoteAleatorio) {
+  if (inicio >= fin) return;
+
+  if (pivoteAleatorio) {
+    const idxAleatorio = inicio + Math.floor(Math.random() * (fin - inicio + 1));
+    if (idxAleatorio !== fin) {
+      [arr[idxAleatorio], arr[fin]] = [arr[fin], arr[idxAleatorio]];
+      contadores.intercambios++;
+    }
+  }
+
+  const indicePivote = particionLomuto(arr, inicio, fin, comparar, contadores);
+  quickSortRecursivo(arr, inicio, indicePivote - 1, comparar, contadores, pivoteAleatorio);
+  quickSortRecursivo(arr, indicePivote + 1, fin, comparar, contadores, pivoteAleatorio);
+}
+
+function quickSort(arreglo, comparar = porAnio, opciones = {}) {
+  const { pivoteAleatorio = false } = opciones;
+  const copia = [...arreglo];
+  const contadores = { comparaciones: 0, intercambios: 0 };
+
+  quickSortRecursivo(copia, 0, copia.length - 1, comparar, contadores, pivoteAleatorio);
+
+  return {
+    ordenado: copia,
+    comparaciones: contadores.comparaciones,
+    intercambios: contadores.intercambios,
+  };
+}
+
+function quickSortAleatorio(arreglo, comparar = porAnio) {
+  return quickSort(arreglo, comparar, { pivoteAleatorio: true });
+}
+
 module.exports = {
   porAnio,
   porAutor,
@@ -178,4 +237,7 @@ module.exports = {
   insertionSort,
   mezclar,
   mergeSort,
+  quickSortRecursivo,
+  quickSort,
+  particionLomuto,
 };
