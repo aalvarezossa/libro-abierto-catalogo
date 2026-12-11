@@ -66,3 +66,49 @@
     Mejor caso $O(1)$: el libro está en el índice 0; toma 1 comparación sin importar el tamaño del catálogo.
     Caso promedio: cuando el libro existe y su posición es uniforme, suele requerir alrededor de $n / 2$ comparaciones (crece linealmente, $O(n)$).
     Peor caso $O(n)$: el libro está al final o no existe, por lo que se revisan los n elementos.
+
+## MiniReto 3: Buscar en orden — búsqueda binaria
+
+### 1. Traza sobre la muestra de 8 libros ordenada por ISBN
+
+Arreglo ordenado por ISBN (`0` a `7`):
+- `0`: `9789584264879` (*Rosario Tijeras*)
+- `1`: `9789584270344` (*El olvido que seremos*)
+- `2`: `9789584276049` (*La casa de las dos palmas*)
+- `3`: `9789584295125` (*Cien años de soledad*)
+- `4`: `9789587047462` (*Delirio*)
+- `5`: `9789587434477` (*Satanás*)
+- `6`: `9789588886121` (*La vorágine*)
+- `7`: `9789588948485` (*Los ejércitos*)
+
+#### Caso A: ISBN existente (`9789584270344` — *"El olvido que seremos"*)
+
+| Paso | `inicio` | `fin` | `medio` | ISBN en `medio` | Comparación con `9789584270344` | Siguiente acción |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `0` | `7` | `3` | `9789584295125` | `actual > objetivo` | `fin = medio - 1` (`fin = 2`) |
+| 2 | `0` | `2` | `1` | `9789584270344` | `actual === objetivo` | Encontrado en índice `1` (2 comparaciones; igual en iterativa y recursiva) |
+
+#### Caso B: ISBN inexistente (`9789999999999`)
+
+| Paso | `inicio` | `fin` | `medio` | ISBN en `medio` | Comparación con `9789999999999` | Siguiente acción |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `0` | `7` | `3` | `9789584295125` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 4`) |
+| 2 | `4` | `7` | `5` | `9789587434477` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 6`) |
+| 3 | `6` | `7` | `6` | `9789588886121` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 7`) |
+| 4 | `7` | `7` | `7` | `9789588948485` | `actual < objetivo` | `inicio = medio + 1` (`inicio = 8`) → `inicio > fin`, retorna `null` (4 comparaciones) |
+
+### 2. Comparación búsqueda lineal vs. búsqueda binaria (`Math.log2`)
+
+| Tamaño (`n`) | Comparaciones lineal (corrida) | Comparaciones binaria (corrida) | `Math.log2(n)` | Máximo teórico de pasos |
+| :--- | :--- | :--- | :--- | :--- |
+| `1.000` | `579` | `10` | `9.97` | `10` |
+| `10.000` | `579` | `14` | `13.29` | `14` |
+| `1.000.000` | `269014` | `20` | `19.93` | `20` |
+
+- Con `1.000.000` de elementos, la búsqueda binaria realizó **20 comparaciones** (nunca supera 20), mientras que la búsqueda lineal requirió `269014` en la prueba y puede llegar a `1.000.000` en el peor caso $O(n)$.
+- Tanto la versión iterativa como la recursiva obtuvieron los mismos resultados y conteos en las pruebas.
+
+### 3. Demostración de qué pasa en un catálogo sin ordenar
+
+- Al ejecutar búsqueda binaria sobre `muestraLibros` **sin ordenar** buscando `9789587434477` (que sí existe en la muestra), el algoritmo devolvió `{ libro: null, comparaciones: 3 }`.
+- Esto ocurre porque la búsqueda binaria decide descartar la mitad izquierda o derecha asumiendo orden ascendente; al no estar ordenado el arreglo, puede descartar el segmento donde realmente está el ISBN y reportar que no existe.
